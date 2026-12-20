@@ -1,0 +1,154 @@
+
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+
+<style>
+    .vd-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 24px;
+    }
+
+    .vd-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .vd-tabla th {
+        background: #17364d;
+        color: white;
+        padding: 15px;
+        text-align: left;
+    }
+
+    .vd-tabla td {
+        padding: 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .vd-btn {
+        display: inline-block;
+        background: #2563eb;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    @media print {
+        .vd-acciones {
+            display: none;
+        }
+    }
+</style>
+
+<h2>Detalle de venta #{{ venta.id }}</h2>
+
+<p>Información de la transacción registrada.</p>
+
+<div class="vd-card">
+
+    <h3>Información de la venta</h3>
+
+    <p>
+        <strong>Número de venta:</strong>
+        {{ venta.id }}
+    </p>
+
+    <p>
+        <strong>Usuario responsable:</strong>
+        {{ venta.id_usuario.nombre_usuario|default:"Sin usuario" }}
+    </p>
+
+    <p>
+        <strong>Fecha:</strong>
+        {{ venta.fecha_venta|date:"d/m/Y H:i" }}
+    </p>
+
+</div>
+
+<div class="vd-card">
+
+    <h3>Productos vendidos</h3>
+
+    <div style="overflow-x:auto;">
+
+        <table class="vd-tabla">
+
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio unitario RD$</th>
+                    <th>Subtotal RD$</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for detalle in detalles %}
+
+                <tr>
+                    <td>
+                        {{ detalle.id_producto.descripcion|default:"Sin producto" }}
+                    </td>
+
+                    <td>{{ detalle.cantidad }}</td>
+
+                    <td>
+                        {{ detalle.precio_unitario|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ detalle.subtotal|floatformat:2 }}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4">
+                        No hay detalles registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <h2 style="text-align:right; color:#15803d;
+               margin-top:30px;">
+
+        Total: RD$ {{ venta.total_venta|floatformat:2 }}
+
+    </h2>
+
+    <div class="vd-acciones"
+         style="display:flex; justify-content:flex-end;
+                gap:10px;">
+
+        <a href="{% url 'listar_ventas' %}"
+           class="vd-btn"
+           style="background:#64748b;">
+            Volver a ventas
+        </a>
+
+        <button onclick="window.print()"
+                class="vd-btn">
+            Imprimir
+        </button>
+
+    </div>
+
+</div>
+
+{% endblock %}

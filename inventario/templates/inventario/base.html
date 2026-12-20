@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Grupo Tecnológico 3</title>
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* MENU LATERAL */
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #142b40;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform .3s;
+        }
+
+        .logo {
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom: 1px solid #30485d;
+        }
+
+        .logo i {
+            font-size: 32px;
+            color: #60a5fa;
+        }
+
+        .logo h2 {
+            margin: 10px 0 5px;
+            font-size: 23px;
+        }
+
+        .logo small {
+            color: #a9bfd3;
+        }
+
+        .menu-titulo {
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            padding: 25px 22px 12px;
+        }
+
+        .sidebar a,
+        .menu-inactivo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #dbeafe;
+            padding: 15px 20px;
+            margin: 3px 10px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.activo {
+            background: #285478;
+            color: white;
+        }
+
+        .sidebar i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-inactivo {
+            opacity: .5;
+            cursor: default;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 18px;
+            border-top: 1px solid #30485d;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout:hover {
+            background: #b91c1c;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+
+        .main {
+            margin-left: 245px;
+            min-height: 100vh;
+            transition: margin .3s;
+        }
+
+        .topbar {
+            background: white;
+            min-height: 75px;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #142b40;
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 43px;
+            height: 43px;
+            background: #dbeafe;
+            color: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .usuario strong {
+            display: block;
+        }
+
+        .usuario small {
+            color: #64748b;
+        }
+
+        .container, .contenedor {
+            width: 100%;
+            padding: 28px;
+        }
+
+        h1, h2, h3 {
+            color: #142b40;
+        }
+
+        .logo h2 {
+            color: white;
+        }
+
+        .card, .tarjeta {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            overflow-x: auto;
+        }
+
+        /* TABLAS */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #19364d;
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        /* BOTONES */
+
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+            background: #2563eb;
+        }
+
+        .btn-primary, .btn-azul, .btn-editar {
+            background: #2563eb;
+        }
+
+        .btn-success, .btn-verde, .btn-nuevo {
+            background: #15803d;
+        }
+
+        .btn-danger, .btn-rojo, .btn-eliminar {
+            background: #dc2626;
+        }
+
+        .btn-secondary, .btn-gris {
+            background: #64748b;
+        }
+
+        .btn:hover {
+            filter: brightness(.9);
+        }
+
+        /* FORMULARIOS */
+
+        input, select, textarea {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            max-width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid #93c5fd;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        .acciones, .toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .mensaje, .alert {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #dbeafe;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        body.menu-oculto .sidebar {
+            transform: translateX(-245px);
+        }
+
+        body.menu-oculto .main {
+            margin-left: 0;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-245px);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            body.menu-oculto .sidebar {
+                transform: translateX(0);
+            }
+
+            .container, .contenedor {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-layer-group"></i>
+            <h2>GRUPO TEC 3</h2>
+            <small>Panel administrativo</small>
+        </div>
+
+        <div class="menu-titulo">
+            MENU PRINCIPAL
+        </div>
+
+      <a href="{% url 'inicio' %}"
+   class="{% if request.resolver_match.url_name == 'inicio' %}activo{% endif %}">
+    <i class="fa-solid fa-house"></i>
+    Inicio
+</a>
+
+<a href="{% url 'listar_productos' %}"
+   class="{% if request.resolver_match.url_name == 'listar_productos' %}activo{% endif %}">
+    <i class="fa-solid fa-boxes-stacked"></i>
+    Productos
+</a>
+
+        <a href="{% url 'listar_ventas' %}"
+           class="{% if request.resolver_match.url_name == 'listar_ventas' or request.resolver_match.url_name == 'registrar_venta' or request.resolver_match.url_name == 'detalle_venta' %}activo{% endif %}">
+            <i class="fa-solid fa-cart-shopping"></i>
+            Ventas
+        </a>
+
+        <a href="{% url 'listar_usuarios' %}"
+   class="{% if request.resolver_match.url_name == 'listar_usuarios' %}activo{% endif %}">
+    <i class="fa-solid fa-users"></i>
+    Usuarios
+</a>
+
+        <a href="{% url 'reportes' %}"
+   class="{% if request.resolver_match.url_name == 'reportes' %}activo{% endif %}">
+    <i class="fa-solid fa-chart-column"></i>
+    Reportes
+</a>
+
+        <div class="sidebar-footer">
+
+            <form method="POST" action="{% url 'cerrar_sesion' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Cerrar sesión
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <div class="main">
+
+        <header class="topbar">
+
+            <button class="menu-toggle"
+                onclick="document.body.classList.toggle('menu-oculto')"
+                aria-label="Mostrar u ocultar menú">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
+
+            <div class="usuario">
+
+                <div class="avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div>
+                    <strong>
+                        {{ request.session.nombre_usuario }}
+                    </strong>
+
+                    <small>
+                        {{ request.session.rol }}
+                    </small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <main class="container">
+
+            {% if messages %}
+                {% for message in messages %}
+
+                    <div class="mensaje {{ message.tags }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}
+                {% block contenido %}
+                {% endblock %}
+            {% endblock %}
+
+        </main>
+
+        <footer>
+            © 2026 Grupo Tecnológico 3 |
+            Sistema de gestión de inventario y ventas
+        </footer>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+
+<h2>Eliminar producto</h2>
+
+<div class="card" style="max-width: 700px;">
+
+    <h3 style="color: #dc2626;">
+        Confirmar eliminación
+    </h3>
+
+    <p>¿Está seguro de que desea eliminar este producto?</p>
+
+    <p><strong>Producto:</strong> {{ producto.descripcion }}</p>
+
+    <p><strong>Precio:</strong> RD$ {{ producto.precio }}</p>
+
+    <p><strong>Stock:</strong> {{ producto.stock }}</p>
+
+    <p>Esta acción no se puede deshacer.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Confirmar eliminación
+        </button>
+
+        <a href="{% url 'listar_productos' %}"
+           class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

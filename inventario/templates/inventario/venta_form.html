@@ -1,0 +1,368 @@
+
+{% extends 'inventario/base.html' %}
+{% load l10n %}
+
+{% block content %}
+
+<style>
+    .vf-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 24px;
+    }
+
+    .vf-grid {
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr;
+        gap: 15px;
+        align-items: end;
+    }
+
+    .vf-card select,
+    .vf-card input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        margin-top: 8px;
+    }
+
+    .vf-btn {
+        display: inline-block;
+        padding: 12px 18px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .vf-verde {
+        background: #15803d;
+    }
+
+    .vf-rojo {
+        background: #dc2626;
+    }
+
+    .vf-gris {
+        background: #64748b;
+    }
+
+    .vf-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .vf-tabla th {
+        background: #17364d;
+        color: white;
+        padding: 14px;
+        text-align: left;
+    }
+
+    .vf-tabla td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .vf-total {
+        text-align: right;
+        font-size: 28px;
+        color: #15803d;
+        font-weight: bold;
+        margin: 25px 0;
+    }
+
+    @media(max-width: 700px) {
+        .vf-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<h2>Registrar nueva venta</h2>
+
+<p>Selecciona los productos que deseas incluir en la venta.</p>
+
+<div class="vf-card">
+
+    <h3>Agregar productos</h3>
+
+    <div class="vf-grid">
+
+        <div>
+            <label>Producto</label>
+
+            <select id="producto">
+
+                <option value="">
+                    Seleccionar producto
+                </option>
+
+                {% for producto in productos %}
+
+                <option
+                    value="{{ producto.id }}"
+                    data-nombre="{{ producto.descripcion }}"
+                    data-precio="{{ producto.precio|unlocalize }}"
+                    data-stock="{{ producto.stock|unlocalize }}">
+
+                    {{ producto.descripcion }}
+                    - RD$ {{ producto.precio }}
+                    - Stock: {{ producto.stock }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label>Cantidad</label>
+
+            <input type="number"
+                   id="cantidad"
+                   value="1"
+                   min="1"
+                   step="1">
+        </div>
+
+        <button type="button"
+                class="vf-btn"
+                onclick="agregarProducto()">
+            + Agregar
+        </button>
+
+    </div>
+
+</div>
+
+<form method="POST" id="formVenta">
+
+    {% csrf_token %}
+
+    <input type="hidden"
+           name="productos"
+           id="productosJson">
+
+    <div class="vf-card">
+
+        <h3>Productos de la venta</h3>
+
+        <div style="overflow-x:auto;">
+
+            <table class="vf-tabla">
+
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio RD$</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal RD$</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaProductos"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="vf-total">
+            Total: RD$ <span id="total">0.00</span>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;
+                    gap:10px;">
+
+            <a href="{% url 'listar_ventas' %}"
+               class="vf-btn vf-gris">
+                Cancelar
+            </a>
+
+            <button type="submit"
+                    id="guardarVenta"
+                    class="vf-btn vf-verde">
+                Registrar venta
+            </button>
+
+        </div>
+
+    </div>
+
+</form>
+
+<script>
+
+    let carrito = [];
+
+    function formato(valor) {
+        return valor.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function agregarProducto() {
+
+        const select = document.getElementById('producto');
+        const opcion = select.options[select.selectedIndex];
+
+        const cantidad = Number(
+            document.getElementById('cantidad').value
+        );
+
+        if (!select.value) {
+            alert('Selecciona un producto.');
+            return;
+        }
+
+        if (!Number.isSafeInteger(cantidad) || cantidad < 1) {
+            alert('Introduce una cantidad válida.');
+            return;
+        }
+
+        const id = Number(select.value);
+        const nombre = opcion.dataset.nombre;
+        const precio = Number(opcion.dataset.precio);
+        const stock = Number(opcion.dataset.stock);
+
+        const existente = carrito.find(
+            producto => producto.id_producto === id
+        );
+
+        const cantidadTotal = cantidad +
+            (existente ? existente.cantidad : 0);
+
+        if (cantidadTotal > stock) {
+            alert('No hay suficiente stock disponible.');
+            return;
+        }
+
+        if (existente) {
+
+            existente.cantidad += cantidad;
+
+        } else {
+
+            carrito.push({
+                id_producto: id,
+                nombre: nombre,
+                precio: precio,
+                cantidad: cantidad
+            });
+
+        }
+
+        actualizarTabla();
+
+        select.value = '';
+        document.getElementById('cantidad').value = 1;
+    }
+
+    function eliminarProducto(indice) {
+
+        carrito.splice(indice, 1);
+
+        actualizarTabla();
+    }
+
+    function actualizarTabla() {
+
+        const tabla = document.getElementById(
+            'tablaProductos'
+        );
+
+        tabla.replaceChildren();
+
+        let total = 0;
+
+        carrito.forEach((producto, indice) => {
+
+            const subtotal =
+                producto.precio * producto.cantidad;
+
+            total += subtotal;
+
+            const fila = tabla.insertRow();
+
+            [
+                producto.nombre,
+                formato(producto.precio),
+                producto.cantidad,
+                formato(subtotal)
+            ].forEach(valor => {
+                fila.insertCell().textContent = valor;
+            });
+
+            const celda = fila.insertCell();
+
+            const boton = document.createElement('button');
+
+            boton.type = 'button';
+            boton.className = 'vf-btn vf-rojo';
+            boton.textContent = 'Quitar';
+
+            boton.onclick = () => eliminarProducto(indice);
+
+            celda.appendChild(boton);
+
+        });
+
+        if (carrito.length === 0) {
+
+            const fila = tabla.insertRow();
+            const celda = fila.insertCell();
+
+            celda.colSpan = 5;
+            celda.textContent = 'No hay productos agregados.';
+        }
+
+        document.getElementById('total').textContent =
+            formato(total);
+
+        document.getElementById('productosJson').value =
+            JSON.stringify(
+                carrito.map(producto => ({
+                    id_producto: producto.id_producto,
+                    cantidad: producto.cantidad
+                }))
+            );
+    }
+
+    document.getElementById('formVenta')
+        .addEventListener('submit', function(evento) {
+
+            if (carrito.length === 0) {
+
+                evento.preventDefault();
+
+                alert('Agrega al menos un producto.');
+
+                return;
+            }
+
+            if (!confirm('¿Deseas registrar esta venta?')) {
+
+                evento.preventDefault();
+
+                return;
+            }
+
+            document.getElementById('guardarVenta')
+                .disabled = true;
+
+        });
+
+    actualizarTabla();
+
+</script>
+
+{% endblock %}

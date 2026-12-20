@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | Grupo Tecnológico 3</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #10263b, #244c70);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .marca {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .marca h1 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .marca p {
+            color: #c4d5e5;
+            font-size: 14px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .login-card h2 {
+            text-align: center;
+            color: #17334d;
+            margin-top: 0;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #17334d;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .seguridad {
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 25px;
+            padding-top: 18px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #c4d5e5;
+            margin-top: 25px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <div class="marca">
+            <h1>GRUPO TECNOLÓGICO 3</h1>
+            <p>Sistema de gestión de inventario y ventas</p>
+        </div>
+
+        <div class="login-card">
+
+            <h2>Bienvenido</h2>
+
+            <p class="subtitulo">
+                Inicia sesión para acceder al sistema
+            </p>
+
+            {% if error %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="campo">
+                    <label for="usuario">Nombre de usuario</label>
+
+                    <input
+                        type="text"
+                        id="usuario"
+                        name="usuario"
+                        placeholder="Introduce tu usuario"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="clave">Contraseña</label>
+
+                    <input
+                        type="password"
+                        id="clave"
+                        name="clave"
+                        placeholder="Introduce tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <div class="seguridad">
+                Acceso al sistema de inventario
+            </div>
+
+        </div>
+
+        <div class="footer">
+            © 2026 Grupo Tecnológico 3
+        </div>
+
+    </div>
+
+</body>
+</html>

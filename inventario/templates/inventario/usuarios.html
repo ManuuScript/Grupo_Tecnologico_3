@@ -1,0 +1,169 @@
+
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+
+<style>
+    .usuarios-card {
+        background: white;
+        padding: 28px;
+        border-radius: 14px;
+        border: 1px solid #e0e5eb;
+        margin-bottom: 28px;
+    }
+
+    .usuarios-total {
+        font-size: 42px;
+        font-weight: bold;
+        color: #7c3aed;
+        margin: 20px 0;
+    }
+
+    .usuarios-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .usuarios-tabla th {
+        background: #17354a;
+        color: white;
+        padding: 18px;
+        text-align: left;
+    }
+
+    .usuarios-tabla td {
+        padding: 18px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .usuarios-tabla tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .usuarios-tabla tbody tr:hover {
+        background: #eff6ff;
+    }
+
+    .estado-activo {
+        background: #dcfce7;
+        color: #15803d;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .rol-admin {
+        background: #ede9fe;
+        color: #6d28d9;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+
+    .usuario-icono {
+        color: #2563eb;
+        margin-right: 10px;
+    }
+
+    .tabla-responsive {
+        overflow-x: auto;
+    }
+</style>
+
+<h1>Gestión de usuarios</h1>
+
+<p>
+    Administración y consulta de los integrantes
+    del Grupo Tecnológico 3.
+</p>
+
+<div class="usuarios-card">
+
+    <h3>
+        <i class="fa-solid fa-users"
+           style="color: #7c3aed;"></i>
+        Total de usuarios activos
+    </h3>
+
+    <div class="usuarios-total">
+        {{ total_usuarios }}
+    </div>
+
+    <p>Base de datos: PostgreSQL</p>
+
+</div>
+
+<div class="usuarios-card">
+
+    <h3>Integrantes del equipo</h3>
+
+    <div class="tabla-responsive">
+
+        <table class="usuarios-tabla">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Rol en el proyecto</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for usuario in usuarios %}
+
+                <tr>
+
+                    <td>#{{ usuario.id }}</td>
+
+                    <td>
+                        <i class="fa-solid fa-circle-user usuario-icono"></i>
+                        {{ usuario.nombre_usuario }}
+                    </td>
+
+                    <td>
+                        {% if usuario.rol == 'Admin - Product Owner' %}
+
+                        <span class="rol-admin">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            {{ usuario.rol }}
+                        </span>
+
+                        {% else %}
+
+                            {{ usuario.rol }}
+
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="estado-activo">
+                            <i class="fa-solid fa-check-circle"></i>
+                            Activo
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4">
+                        No hay usuarios activos registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

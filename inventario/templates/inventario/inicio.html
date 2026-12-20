@@ -1,0 +1,277 @@
+
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+
+<style>
+    .dashboard-titulo {
+        margin-bottom: 25px;
+    }
+
+    .dashboard-titulo h2 {
+        color: #132b3e;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-titulo p {
+        color: #64748b;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .estadistica {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.03);
+    }
+
+    .estadistica i {
+        font-size: 26px;
+        margin-bottom: 15px;
+    }
+
+    .estadistica h3 {
+        font-size: 14px;
+        color: #64748b;
+        margin: 0 0 12px;
+    }
+
+    .estadistica .numero {
+        font-size: 30px;
+        font-weight: bold;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .azul { color: #2563eb; }
+    .verde { color: #15803d; }
+    .morado { color: #7c3aed; }
+    .naranja { color: #ea580c; }
+    .celeste { color: #0891b2; }
+    .rojo { color: #dc2626; }
+
+    .dashboard-tablas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .dashboard-panel {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        border: 1px solid #e2e8f0;
+        overflow-x: auto;
+    }
+
+    .dashboard-panel h3 {
+        color: #132b3e;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-panel table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .dashboard-panel th {
+        background: #19364c;
+        color: white;
+        padding: 12px;
+        text-align: left;
+    }
+
+    .dashboard-panel td {
+        padding: 13px 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .dashboard-panel tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .dashboard-enlace {
+        display: inline-block;
+        margin-top: 20px;
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    @media (max-width: 1100px) {
+        .dashboard-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-tablas {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<div class="dashboard-titulo">
+
+    <h2>Panel de control</h2>
+
+    <p>
+        Bienvenido, {{ request.session.nombre_usuario }}.
+        Aquí puedes consultar el estado general del sistema.
+    </p>
+
+</div>
+
+
+<div class="dashboard-grid">
+
+    <div class="estadistica">
+        <i class="fas fa-boxes azul"></i>
+        <h3>Productos registrados</h3>
+        <p class="numero azul">{{ total_productos }}</p>
+    </div>
+
+    <div class="estadistica">
+        <i class="fas fa-users morado"></i>
+        <h3>Usuarios registrados</h3>
+        <p class="numero morado">{{ total_usuarios }}</p>
+    </div>
+
+    <div class="estadistica">
+        <i class="fas fa-shopping-cart verde"></i>
+        <h3>Ventas realizadas</h3>
+        <p class="numero verde">{{ total_ventas }}</p>
+    </div>
+
+    <div class="estadistica">
+        <i class="fas fa-wallet celeste"></i>
+        <h3>Ingresos totales</h3>
+        <p class="numero celeste">
+            RD$ {{ total_ingresos|floatformat:2 }}
+        </p>
+    </div>
+
+    <div class="estadistica">
+        <i class="fas fa-cubes naranja"></i>
+        <h3>Unidades en inventario</h3>
+        <p class="numero naranja">{{ total_stock }}</p>
+    </div>
+
+    <div class="estadistica">
+        <i class="fas fa-exclamation-triangle rojo"></i>
+        <h3>Productos con stock bajo</h3>
+        <p class="numero rojo">{{ stock_bajo }}</p>
+    </div>
+
+</div>
+
+
+<div class="dashboard-tablas">
+
+    <div class="dashboard-panel">
+
+        <h3>Últimos productos registrados</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Precio RD$</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for producto in ultimos_productos %}
+
+                <tr>
+                    <td>{{ producto.descripcion }}</td>
+                    <td>{{ producto.precio|floatformat:2 }}</td>
+                    <td>{{ producto.stock }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">
+                        No hay productos registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+        <a href="{% url 'listar_productos' %}"
+           class="dashboard-enlace">
+
+            Ver todos los productos
+
+        </a>
+
+    </div>
+
+
+    <div class="dashboard-panel">
+
+        <h3>Últimas ventas realizadas</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Total RD$</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for venta in ultimas_ventas %}
+
+                <tr>
+                    <td>{{ venta.id }}</td>
+
+                    <td>
+                        {{ venta.id_usuario.nombre_usuario|default:"Sin usuario" }}
+                    </td>
+
+                    <td>
+                        {{ venta.total_venta|floatformat:2 }}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">
+                        No hay ventas registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
